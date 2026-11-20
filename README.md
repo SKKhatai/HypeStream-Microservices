@@ -1,4 +1,4 @@
-# 🔥 HypeStream — High-Concurrency Sneaker Drop Microservices
+# 🔥 HypeStream - High-Concurrency Sneaker Drop Microservices
 
 <div align="center">
 
