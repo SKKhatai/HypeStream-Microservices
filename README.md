@@ -108,8 +108,6 @@ Client (Mobile / Web)
 | **Cache** | Redis | High-speed catalog caching  |
 | **Containerization** | Docker Compose | Local infrastructure orchestration |
 | **Build Tool** | Gradle Multi-Project | Unified monorepo build system |
-| **Utilities** | Lombok | Boilerplate-free Java code |
-
 ---
 
 ## 📁 Project Structure
