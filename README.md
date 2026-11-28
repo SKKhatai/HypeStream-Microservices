@@ -9,7 +9,7 @@
 ![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED?style=for-the-badge&logo=docker)
 ![Redis](https://img.shields.io/badge/Redis-Cache-DC382D?style=for-the-badge&logo=redis)
 
-**A production-grade distributed e-commerce backend solving the three core engineering problems of flash sales — system crashes, data inconsistency, and overselling.**
+**A production-grade distributed e-commerce backend solving the three core engineering problems of flash sales - system crashes, data inconsistency, and overselling.**
 
 [View Architecture](#-architecture) · [Tech Stack](#-tech-stack) · [Getting Started](#-getting-started) · [API Reference](#-api-reference) · [Roadmap](#-roadmap)
 
@@ -21,7 +21,7 @@
 
 Have you ever tried buying a limited sneaker on Nike's drop day and the website crashed? Or clicked "Buy" first but someone else got the last pair?
 
-These are not just bad user experiences — they are **real distributed systems engineering failures**:
+These are not just bad user experiences  they are **real distributed systems engineering failures**:
 
 | Problem | What Goes Wrong | HypeStream's Solution |
 | :--- | :--- | :--- |
