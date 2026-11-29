@@ -1,4 +1,4 @@
-# 🔥 HypeStream — High-Concurrency Sneaker Drop Microservices
+# 🔥 HypeStream - High-Concurrency Sneaker Drop Microservices
 
 <div align="center">
 
@@ -9,7 +9,7 @@
 ![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED?style=for-the-badge&logo=docker)
 ![Redis](https://img.shields.io/badge/Redis-Cache-DC382D?style=for-the-badge&logo=redis)
 
-**A production-grade distributed e-commerce backend solving the three core engineering problems of flash sales — system crashes, data inconsistency, and overselling.**
+**A production-grade distributed e-commerce backend solving the three core engineering problems of flash sales - system crashes, data inconsistency, and overselling.**
 
 [View Architecture](#-architecture) · [Tech Stack](#-tech-stack) · [Getting Started](#-getting-started) · [API Reference](#-api-reference) · [Roadmap](#-roadmap)
 
@@ -21,7 +21,7 @@
 
 Have you ever tried buying a limited sneaker on Nike's drop day and the website crashed? Or clicked "Buy" first but someone else got the last pair?
 
-These are not just bad user experiences — they are **real distributed systems engineering failures**:
+These are not just bad user experiences  they are **real distributed systems engineering failures**:
 
 | Problem | What Goes Wrong | HypeStream's Solution |
 | :--- | :--- | :--- |
@@ -39,13 +39,13 @@ Client (Mobile / Web)
          │
          ▼
 ┌─────────────────────┐
-│     API Gateway     │  ← Port 8080 — Single entry point for all requests
+│     API Gateway     │  ← Single entry point for all requests
 │  (Spring Cloud GW)  │    Handles routing, load balancing, and (future) JWT security
 └─────────────────────┘
          │
          ▼
 ┌─────────────────────┐
-│   Eureka Server     │  ← Port 8761 — Dynamic service registry / phonebook
+│   Eureka Server     │  ← Dynamic service registry / phonebook
 │  (Service Registry) │    Services discover each other by name, not hardcoded IPs
 └─────────────────────┘
          │
@@ -89,8 +89,8 @@ Client (Mobile / Web)
               │
               ▼
 4. Order Service → Updates order status
-     RESERVED → [CONFIRMED] ✅
-     FAILED   → [CANCELLED] ❌
+     RESERVED → [CONFIRMED] 
+     FAILED   → [CANCELLED] 
 ```
 
 ---
@@ -99,17 +99,15 @@ Client (Mobile / Web)
 
 | Category | Technology | Purpose |
 | :--- | :--- | :--- |
-| **Language** | Java 21 | Core application language |
+| **Language** | Java 21 |
 | **Framework** | Spring Boot 3.x | Microservice development |
 | **Service Discovery** | Netflix Eureka | Dynamic IP-based service routing |
 | **API Gateway** | Spring Cloud Gateway | Centralized routing & security |
 | **Message Broker** | Apache Kafka | Async event-driven communication |
 | **Database** | MySQL 8.0 | Persistent data storage (per service) |
-| **Cache** | Redis | High-speed catalog caching *(Phase 6)* |
+| **Cache** | Redis | High-speed catalog caching  |
 | **Containerization** | Docker Compose | Local infrastructure orchestration |
 | **Build Tool** | Gradle Multi-Project | Unified monorepo build system |
-| **Utilities** | Lombok | Boilerplate-free Java code |
-
 ---
 
 ## 📁 Project Structure
@@ -150,7 +148,7 @@ hypestream/
 Make sure the following are installed on your machine:
 - **Java 21** (e.g. Microsoft OpenJDK 21)
 - **Docker Desktop** (running)
-- **IntelliJ IDEA** (recommended)
+- **IntelliJ IDEA and VS Code** (recommended)
 
 ### Step 1: Clone the Repository
 
@@ -198,11 +196,6 @@ Open your browser and visit:
 ---
 
 ## 📡 API Reference
-
-All requests go through the **API Gateway on port `8080`**.
-
-### Inventory Service
-
 #### Get All Products (Shoe Catalog)
 ```http
 GET http://localhost:8080/api/v1/products
@@ -286,9 +279,6 @@ spring.json.use.type.headers: "false"
 spring.json.value.default.type: "com.hypestream.inventory.event.OrderPlacedEvent"
 ```
 
-### 2. Eureka `UnknownHostException`
-**Problem:** Eureka registered services using the Windows machine hostname instead of the actual network IP, causing routing failures.
-
 **Solution:** Added to all service `application.yml` files:
 ```yaml
 eureka:
@@ -316,8 +306,8 @@ eureka:
 | ✅ Phase 2 | Inventory Service (CRUD + Seeder) | **Completed** |
 | ✅ Phase 3 | Order Service + Kafka Producer | **Completed** |
 | ✅ Phase 4 | SAGA Pattern (Kafka Consumer Loop) | **Completed** |
-| 🔧 Phase 5 | Redis Caching (Cache-Aside Pattern) | **In Progress** |
-| 🔧 Phase 6 | Resilience4j Circuit Breaker | **Planned** |
+| ✅ Phase 5 | Redis Caching (Cache-Aside Pattern) | **Completed** |
+| ✅ Phase 6 | Resilience4j Circuit Breaker | **Completed** |
 | 🔧 Phase 7 | Optimistic Locking (Race Condition Fix) | **Planned** |
 | 🔧 Phase 8 | JWT Authentication at Gateway | **Planned** |
 | 🔧 Phase 9 | AWS Deployment (RDS + ECS + MSK) | **Planned** |
@@ -338,7 +328,7 @@ eureka:
 
 ## 👤 Author
 
-**Sufiyan Khatai**
+**Sourav Kumar Khatai**
 - GitHub: [@SKKhatai](https://github.com/SKKhatai)
 
 ---
