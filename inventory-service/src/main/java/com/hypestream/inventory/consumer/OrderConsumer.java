@@ -1,13 +1,14 @@
 package com.hypestream.inventory.consumer;
 
+import com.hypestream.inventory.event.InventoryReservedEvent;
 import com.hypestream.inventory.event.OrderPlacedEvent;
+import com.hypestream.inventory.producer.InventoryProducer;
 import com.hypestream.inventory.repository.ProductRepository;
+import com.hypestream.inventory.service.ProductService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
-import com.hypestream.inventory.event.InventoryResendEvent;
-import com.hypestream.inventory.producer.InventoryProducer;
 
 @Service
 @RequiredArgsConstructor
@@ -15,6 +16,7 @@ import com.hypestream.inventory.producer.InventoryProducer;
 public class OrderConsumer {
 
     private final ProductRepository productRepository;
+    private final ProductService productService;
     private final InventoryProducer inventoryProducer;
 
     /**
@@ -31,11 +33,11 @@ public class OrderConsumer {
             // Step 2: Check if we have enough stock
             if (product.getStock() >= event.getQuantity()) {
                 
-                // Step 3: Deduct the stock
+                // Step 3: Deduct the stock and evict the cache
                 product.setStock(product.getStock() - event.getQuantity());
-                productRepository.save(product);
+                productService.updateProduct(product);
 
-                inventoryProducer.sendInventoryStatus(InventoryResendEvent.builder()
+                inventoryProducer.sendInventoryStatus(InventoryReservedEvent.builder()
                 .orderId(event.getOrderId())
                 .status("RESERVED")
                 .build());
@@ -43,7 +45,7 @@ public class OrderConsumer {
                 log.info("Successfully deducted {} pairs of '{}' (ID: {}). Remaining stock: {}", 
                         event.getQuantity(), product.getName(), product.getId(), product.getStock());
             } else {
-                inventoryProducer.sendInventoryStatus(InventoryResendEvent.builder()
+                inventoryProducer.sendInventoryStatus(InventoryReservedEvent.builder()
                 .orderId(event.getOrderId())
                 .status("FAILED")
                 .build());
@@ -53,7 +55,7 @@ public class OrderConsumer {
             }
         }, () ->{
 
-            inventoryProducer.sendInventoryStatus(InventoryResendEvent.builder()
+            inventoryProducer.sendInventoryStatus(InventoryReservedEvent.builder()
             .orderId(event.getOrderId())
             .status("FAILED")
             .build());
