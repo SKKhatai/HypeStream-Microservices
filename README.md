@@ -246,7 +246,6 @@ Content-Type: application/json
   "status": "PENDING"
 }
 ```
-> ⚡ The status starts as `PENDING`. Within milliseconds, the SAGA pattern kicks in via Kafka and updates it to `CONFIRMED` or `CANCELLED`.
 
 #### Get All Orders
 ```http
