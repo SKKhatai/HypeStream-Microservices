@@ -23,7 +23,7 @@ Have you ever tried buying a limited sneaker on Nike's drop day and the website 
 
 These are not just bad user experiences  they are **real distributed systems engineering failures**:
 
-| Problem | What Goes Wrong | HypeStream's Solution |
+| Problem | if something Goes Wrong | HypeStream's Solution |
 | :--- | :--- | :--- |
 | **Traffic Spike** | Single server crashes under 10,000 simultaneous users | Microservices — each service scales independently |
 | **Data Inconsistency** | Order placed but stock never deducted (or deducted twice) | Choreographed SAGA Pattern over Apache Kafka |
