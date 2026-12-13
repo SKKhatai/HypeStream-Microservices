@@ -3,11 +3,14 @@ package com.hypestream.inventory.consumer;
 import com.hypestream.inventory.event.InventoryReservedEvent;
 import com.hypestream.inventory.event.OrderPlacedEvent;
 import com.hypestream.inventory.producer.InventoryProducer;
-import com.hypestream.inventory.repository.ProductRepository;
+import com.hypestream.inventory.service.InventoryReservationService;
+import com.hypestream.inventory.service.InventoryReservationService.ReservationResult;
 import com.hypestream.inventory.service.ProductService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -15,55 +18,52 @@ import org.springframework.stereotype.Service;
 @Slf4j
 public class OrderConsumer {
 
-    private final ProductRepository productRepository;
+    private static final int MAX_LOCK_RETRIES = 3;
+
+    private final InventoryReservationService reservationService;
     private final ProductService productService;
     private final InventoryProducer inventoryProducer;
 
     /**
-     * Kafka Listener that consumes events from the "order-placed" topic.
-     * When an order is placed, this listener automatically triggers.
+     * Kafka listener that consumes order events, reserves stock idempotently with optimistic lock retries,
+     * evicts stale product cache entries on change, and publishes the reservation status back to Kafka.
      */
     @KafkaListener(topics = "order-placed", groupId = "inventory-group")
     public void consumeOrderPlacedEvent(OrderPlacedEvent event) {
         log.info("Received OrderPlacedEvent from Kafka for order ID: {}", event.getOrderId());
 
-        // Step 1: Look up the product in our MySQL database
-        productRepository.findById(event.getProductId()).ifPresentOrElse(product -> {
-            
-            // Step 2: Check if we have enough stock
-            if (product.getStock() >= event.getQuantity()) {
-                
-                // Step 3: Deduct the stock and evict the cache
-                product.setStock(product.getStock() - event.getQuantity());
-                productService.updateProduct(product);
+        ReservationResult result = reserveWithRetry(event);
 
-                inventoryProducer.sendInventoryStatus(InventoryReservedEvent.builder()
-                .orderId(event.getOrderId())
-                .status("RESERVED")
-                .build());
-                
-                log.info("Successfully deducted {} pairs of '{}' (ID: {}). Remaining stock: {}", 
-                        event.getQuantity(), product.getName(), product.getId(), product.getStock());
-            } else {
-                inventoryProducer.sendInventoryStatus(InventoryReservedEvent.builder()
-                .orderId(event.getOrderId())
-                .status("FAILED")
-                .build());
+        if (!result.duplicate() && InventoryReservationService.STATUS_RESERVED.equals(result.status())) {
+            productService.evictProductCache();
+        }
 
-                log.warn("Insufficient stock for product '{}' (ID: {}). Available: {}, Requested: {}", 
-                        product.getName(), product.getId(), product.getStock(), event.getQuantity());
-            }
-        }, () ->{
-
+        if (event.getOrderId() != null) {
             inventoryProducer.sendInventoryStatus(InventoryReservedEvent.builder()
-            .orderId(event.getOrderId())
-            .status("FAILED")
-            .build());
-        
-            log.error("Product with ID {} not found in inventory catalog!", event.getProductId());
+                    .orderId(event.getOrderId())
+                    .status(result.status())
+                    .build());
+        }
+    }
 
-            
-     } );
-        
+    private ReservationResult reserveWithRetry(OrderPlacedEvent event) {
+        for (int attempt = 1; attempt <= MAX_LOCK_RETRIES; attempt++) {
+            try {
+                return reservationService.reserveStock(event);
+            } catch (ObjectOptimisticLockingFailureException ex) {
+                log.warn("Optimistic lock conflict for order ID: {} on attempt {}/{}. Retrying...",
+                        event.getOrderId(), attempt, MAX_LOCK_RETRIES);
+            } catch (DataIntegrityViolationException ex) {
+                log.warn("Concurrent duplicate reservation insert detected for order ID: {}. Fetching saved status.",
+                        event.getOrderId());
+                String recordedStatus = reservationService.findRecordedStatus(event.getOrderId())
+                        .orElse(InventoryReservationService.STATUS_FAILED);
+                return new ReservationResult(recordedStatus, true);
+            }
+        }
+
+        log.error("Exceeded {} optimistic lock retries for order ID: {}. Marking reservation as FAILED.",
+                MAX_LOCK_RETRIES, event.getOrderId());
+        return new ReservationResult(InventoryReservationService.STATUS_FAILED, false);
     }
 }
