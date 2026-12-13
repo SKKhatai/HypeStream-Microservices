@@ -65,4 +65,12 @@ public class Product implements Serializable {
 
     @Column(nullable = false)
     private Integer stock;
+
+    /**
+     * Optimistic locking version column managed by JPA to prevent concurrent lost updates/overselling.
+     */
+    @Version
+    @Column(nullable = false, columnDefinition = "BIGINT DEFAULT 0")
+    @Builder.Default
+    private Long version = 0L;
 }
