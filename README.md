@@ -62,9 +62,7 @@ Client (Mobile / Web)
          └──── (Async Events) ─────┘
               topic: order-placed
               topic: order-stock-status
-```
-
-### The SAGA Pattern Flow
+``
 
 ```
 1. POST /api/v1/orders { productId: 1, quantity: 2 }
