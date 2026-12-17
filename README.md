@@ -169,7 +169,7 @@ This starts **4 containers**:
 
 ### Step 3: Start the Services (in this order)
 
-Start each service from IntelliJ or using Gradle:
+Start each service from IntelliJ or using Gradle::
 
 ```bash
 # 1. Start Eureka Server first
