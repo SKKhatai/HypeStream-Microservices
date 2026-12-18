@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 
 /**
  * Event class matching the structure published by order-service.
@@ -19,4 +20,5 @@ public class OrderPlacedEvent implements Serializable {
     private Long orderId;
     private Long productId;
     private Integer quantity;
+    private BigDecimal amount;
 }

@@ -133,4 +133,50 @@ class InventoryReservationServiceTest {
         assertFalse(result.duplicate());
         verify(stockReservationRepository).save(any(StockReservation.class));
     }
+
+    @Test
+    void releaseStock_restoresProductStockAndMarksReleased() {
+        Product product = Product.builder()
+                .id(1L)
+                .name("Air Jordan 1")
+                .sku("AJ1-001")
+                .price(new BigDecimal("180.00"))
+                .stock(5)
+                .version(1L)
+                .build();
+        StockReservation reservation = StockReservation.builder()
+                .orderId(104L)
+                .productId(1L)
+                .quantity(3)
+                .status(InventoryReservationService.STATUS_RESERVED)
+                .build();
+
+        when(stockReservationRepository.findById(104L)).thenReturn(Optional.of(reservation));
+        when(productRepository.findById(1L)).thenReturn(Optional.of(product));
+
+        boolean released = reservationService.releaseStock(104L);
+
+        assertTrue(released);
+        assertEquals(8, product.getStock());
+        assertEquals(InventoryReservationService.STATUS_RELEASED, reservation.getStatus());
+        verify(productRepository).saveAndFlush(product);
+        verify(stockReservationRepository).save(reservation);
+    }
+
+    @Test
+    void releaseStock_skipsWhenAlreadyReleased() {
+        StockReservation reservation = StockReservation.builder()
+                .orderId(105L)
+                .productId(1L)
+                .quantity(3)
+                .status(InventoryReservationService.STATUS_RELEASED)
+                .build();
+
+        when(stockReservationRepository.findById(105L)).thenReturn(Optional.of(reservation));
+
+        boolean released = reservationService.releaseStock(105L);
+
+        assertFalse(released);
+        verifyNoInteractions(productRepository);
+    }
 }

@@ -19,6 +19,7 @@ public class InventoryReservationService {
 
     public static final String STATUS_RESERVED = "RESERVED";
     public static final String STATUS_FAILED = "FAILED";
+    public static final String STATUS_RELEASED = "RELEASED";
 
     private final ProductRepository productRepository;
     private final StockReservationRepository stockReservationRepository;
@@ -65,6 +66,49 @@ public class InventoryReservationService {
     @Transactional(readOnly = true)
     public Optional<String> findRecordedStatus(Long orderId) {
         return stockReservationRepository.findById(orderId).map(StockReservation::getStatus);
+    }
+
+    /**
+     * Compensating transaction that restores reserved stock when downstream payment fails.
+     * Returns true only when a RESERVED record was actively rolled back.
+     */
+    @Transactional
+    public boolean releaseStock(Long orderId) {
+        if (orderId == null) {
+            return false;
+        }
+
+        Optional<StockReservation> reservationOpt = stockReservationRepository.findById(orderId);
+        if (reservationOpt.isEmpty()) {
+            log.warn("No stock reservation found for order ID: {}. Skipping stock release.", orderId);
+            return false;
+        }
+
+        StockReservation reservation = reservationOpt.get();
+        if (!STATUS_RESERVED.equals(reservation.getStatus())) {
+            log.info("Stock reservation for order ID {} is already in status '{}'. Skipping release.",
+                    orderId, reservation.getStatus());
+            return false;
+        }
+
+        Optional<Product> productOpt = productRepository.findById(reservation.getProductId());
+        if (productOpt.isEmpty()) {
+            log.error("Product ID {} not found while releasing stock for order ID {}.",
+                    reservation.getProductId(), orderId);
+            return false;
+        }
+
+        Product product = productOpt.get();
+        product.setStock(product.getStock() + reservation.getQuantity());
+        // Flush immediately so @Version conflicts trigger optimistic lock retry cleanly.
+        productRepository.saveAndFlush(product);
+
+        reservation.setStatus(STATUS_RELEASED);
+        stockReservationRepository.save(reservation);
+
+        log.info("Compensating rollback complete: released {} pairs back to '{}' (ID: {}). Restored stock: {}",
+                reservation.getQuantity(), product.getName(), product.getId(), product.getStock());
+        return true;
     }
 
     private String processStockDeduction(OrderPlacedEvent event) {

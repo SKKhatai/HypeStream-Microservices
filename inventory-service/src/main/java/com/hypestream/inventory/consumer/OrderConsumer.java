@@ -41,6 +41,7 @@ public class OrderConsumer {
         if (event.getOrderId() != null) {
             inventoryProducer.sendInventoryStatus(InventoryReservedEvent.builder()
                     .orderId(event.getOrderId())
+                    .amount(event.getAmount())
                     .status(result.status())
                     .build());
         }

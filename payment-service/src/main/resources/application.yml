@@ -4,6 +4,17 @@ server:
 spring:
   application:
     name: payment-service
+  datasource:
+    url: jdbc:mysql://localhost:3306/hypestream_payments?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: root
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
   kafka:
     bootstrap-servers: localhost:9092
     consumer:
@@ -13,9 +24,16 @@ spring:
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
       properties:
         spring.json.trusted.packages: "*"
+        spring.json.value.default.type: "com.hypestream.payment.event.InventoryReservedEvent"
+        spring.json.use.type.headers: "false"
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+stripe:
+  api-key: ${STRIPE_API_KEY:}
+  currency: usd
+  decline-threshold: 1000.00
 
 eureka:
   client:

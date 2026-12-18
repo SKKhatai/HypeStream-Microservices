@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 
 /**
  * Event published to Kafka when a new sneaker order is created in PENDING status.
@@ -20,4 +21,5 @@ public class OrderPlacedEvent implements Serializable {
     private Long orderId;
     private Long productId;
     private Integer quantity;
+    private BigDecimal amount;
 }

@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 
 /**
  * Event class matching the structure published by inventory-service.
@@ -17,5 +18,6 @@ import java.io.Serializable;
 @Builder
 public class InventoryReservedEvent implements Serializable {
     private Long orderId;
-    private String status; 
+    private BigDecimal amount;
+    private String status;
 }

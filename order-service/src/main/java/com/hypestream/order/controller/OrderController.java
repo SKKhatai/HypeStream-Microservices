@@ -56,6 +56,7 @@ public class OrderController {
                 .orderId(savedOrder.getId())
                 .productId(savedOrder.getProductId())
                 .quantity(savedOrder.getQuantity())
+                .amount(savedOrder.getTotalPrice())
                 .build());
 
         return new ResponseEntity<>(savedOrder, HttpStatus.CREATED);
