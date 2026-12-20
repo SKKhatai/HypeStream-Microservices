@@ -2,6 +2,7 @@ package com.hypestream.inventory.seeder;
 
 import com.hypestream.inventory.model.Product;
 import com.hypestream.inventory.repository.ProductRepository;
+import com.hypestream.inventory.service.ProductService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
@@ -9,6 +10,7 @@ import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.util.Arrays;
+import java.util.Map;
 
 /**
  * @Component registers this class as a Spring-managed Bean.
@@ -22,6 +24,13 @@ import java.util.Arrays;
 public class DatabaseSeeder implements CommandLineRunner {
 
     private final ProductRepository productRepository;
+    private final ProductService productService;
+
+    private static final Map<String, String> DEFAULT_IMAGES = Map.of(
+            "AJ1-RETRO-001", "https://images.unsplash.com/photo-1556906781-9a412961c28c?w=800&auto=format&fit=crop",
+            "DUNK-PANDA-002", "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?w=800&auto=format&fit=crop",
+            "AM90-001", "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&auto=format&fit=crop"
+    );
 
     @Override
     public void run(String... args) throws Exception {
@@ -34,6 +43,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                     .sku("AJ1-RETRO-001")
                     .price(new BigDecimal("180.00"))
                     .stock(100)
+                    .imageUrl(DEFAULT_IMAGES.get("AJ1-RETRO-001"))
                     .build();
 
             Product dunkLow = Product.builder()
@@ -41,29 +51,33 @@ public class DatabaseSeeder implements CommandLineRunner {
                     .sku("DUNK-PANDA-002")
                     .price(new BigDecimal("115.00"))
                     .stock(150)
+                    .imageUrl(DEFAULT_IMAGES.get("DUNK-PANDA-002"))
                     .build();
 
-            // =========================================================================
-            // TODO: Create a third product representing an "Air Max 90" shoe:
-            // - Name: "Nike Air Max 90"
-            // - SKU: "AM90-001"
-            // - Price: 150.00 (Remember to use new BigDecimal("150.00"))
-            // - Stock: 50
-            //
-            // Make sure to add it to the List.of() or save it directly using productRepository.
-            // =========================================================================
             Product nikeaf = Product.builder()
                     .name("Nike Air Force 1")
                     .sku("AM90-001")
                     .price(new BigDecimal("8000.00"))
                     .stock(50)
+                    .imageUrl(DEFAULT_IMAGES.get("AM90-001"))
                     .build();
 
             productRepository.saveAll(Arrays.asList(jordan1, dunkLow, nikeaf));
-            
+
             log.info("Database seeded successfully with {} products.", productRepository.count());
         } else {
-            log.info("Database already contains data. Skipping seeder.");
+            backfillMissingImages();
         }
+    }
+
+    private void backfillMissingImages() {
+        productRepository.findAll().stream()
+                .filter(product -> product.getImageUrl() == null || product.getImageUrl().isBlank())
+                .filter(product -> DEFAULT_IMAGES.containsKey(product.getSku()))
+                .forEach(product -> {
+                    product.setImageUrl(DEFAULT_IMAGES.get(product.getSku()));
+                    productService.updateProduct(product);
+                    log.info("Backfilled imageUrl for existing product SKU: {}", product.getSku());
+                });
     }
 }

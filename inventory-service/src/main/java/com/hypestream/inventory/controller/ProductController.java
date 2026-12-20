@@ -34,12 +34,20 @@ public class ProductController {
     }
 
     /**
+     * Retrieves a single product by its database ID, utilizing Redis caching.
+     */
+    @GetMapping("/id/{id}")
+    public ResponseEntity<Product> getProductById(@PathVariable("id") Long id) {
+        Product product = productService.getProductById(id);
+        return product != null ? ResponseEntity.ok(product) : ResponseEntity.notFound().build();
+    }
+
+    /**
      * Retrieves a single product by its unique SKU code, utilizing Redis caching.
      */
     @GetMapping("/{sku}")
     public ResponseEntity<Product> getProductBySku(@PathVariable("sku") String sku) {
-        return productService.getProductBySku(sku)
-                .map(product -> new ResponseEntity<>(product, HttpStatus.OK))
-                .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
+        Product product = productService.getProductBySku(sku);
+        return product != null ? ResponseEntity.ok(product) : ResponseEntity.notFound().build();
     }
 }

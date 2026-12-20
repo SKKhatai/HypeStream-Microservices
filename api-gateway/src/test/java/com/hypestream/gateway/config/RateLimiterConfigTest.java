@@ -4,6 +4,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.cloud.gateway.filter.ratelimit.KeyResolver;
 import org.springframework.mock.http.server.reactive.MockServerHttpRequest;
 import org.springframework.mock.web.server.MockServerWebExchange;
+import org.springframework.security.authentication.TestingAuthenticationToken;
+import org.springframework.web.server.ServerWebExchange;
 
 import java.net.InetSocketAddress;
 
@@ -12,6 +14,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class RateLimiterConfigTest {
 
     private final KeyResolver keyResolver = new RateLimiterConfig().ipKeyResolver();
+
+    @Test
+    void ipKeyResolver_usesAuthenticatedPrincipalWhenLoggedIn() {
+        MockServerHttpRequest request = MockServerHttpRequest.get("/api/v1/orders").build();
+        ServerWebExchange exchange = MockServerWebExchange.from(request)
+                .mutate()
+                .principal(reactor.core.publisher.Mono.just(new TestingAuthenticationToken("42", null)))
+                .build();
+
+        assertEquals("user:42", keyResolver.resolve(exchange).block());
+    }
 
     @Test
     void ipKeyResolver_prefersFirstXForwardedForAddress() {
