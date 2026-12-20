@@ -66,6 +66,8 @@ public class Product implements Serializable {
     @Column(nullable = false)
     private Integer stock;
 
+    private String imageUrl;
+
     /**
      * Optimistic locking version column managed by JPA to prevent concurrent lost updates/overselling.
      */

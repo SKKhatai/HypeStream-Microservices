@@ -9,7 +9,6 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -28,12 +27,23 @@ public class ProductService {
     }
 
     /**
-     * Retrieves a single product by SKU from Redis cache, or fetches from MySQL on cache miss.
+     * Retrieves a single product by ID from Redis cache, or fetches from MySQL on cache miss.
+     * Returns null when absent so Redis does not attempt to serialize java.util.Optional.
      */
-    @Cacheable(value = "products", key = "#sku")
-    public Optional<Product> getProductBySku(String sku) {
+    @Cacheable(value = "products", key = "'id:' + #id", unless = "#result == null")
+    public Product getProductById(Long id) {
+        log.info("Cache miss for product ID '{}'. Fetching from MySQL database.", id);
+        return productRepository.findById(id).orElse(null);
+    }
+
+    /**
+     * Retrieves a single product by SKU from Redis cache, or fetches from MySQL on cache miss.
+     * Returns null when absent so Redis does not attempt to serialize java.util.Optional.
+     */
+    @Cacheable(value = "products", key = "'sku:' + #sku", unless = "#result == null")
+    public Product getProductBySku(String sku) {
         log.info("Cache miss for product SKU '{}'. Fetching from MySQL database.", sku);
-        return productRepository.findBySku(sku);
+        return productRepository.findBySku(sku).orElse(null);
     }
 
     /**
