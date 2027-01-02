@@ -66,6 +66,12 @@ public class Product implements Serializable {
     @Column(nullable = false)
     private Integer stock;
 
+    private String brand;
+
+    private String sizes;
+
+    private String colors;
+
     private String imageUrl;
 
     /**

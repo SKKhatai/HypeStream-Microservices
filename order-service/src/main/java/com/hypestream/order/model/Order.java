@@ -29,6 +29,10 @@ public class Order {
     @Column(nullable = false)
     private Integer quantity;
 
+    private String selectedSize;
+
+    private String selectedColor;
+
     @Column(nullable = false)
     private BigDecimal totalPrice;
 

@@ -71,6 +71,8 @@ public class OrderController {
                 .userId(userId)
                 .productId(orderRequest.getProductId())
                 .quantity(orderRequest.getQuantity())
+                .selectedSize(orderRequest.getSelectedSize())
+                .selectedColor(orderRequest.getSelectedColor())
                 .totalPrice(totalPrice)
                 .status(OrderStatus.PENDING)
                 .build();
@@ -88,7 +90,7 @@ public class OrderController {
     }
 
     /**
-     * Request DTO validating productId and positive quantity on incoming checkout payloads.
+     * Request DTO validating productId, positive quantity, and optional size/color selection.
      */
     @lombok.Data
     public static class OrderRequest {
@@ -98,5 +100,8 @@ public class OrderController {
         @NotNull(message = "quantity is required")
         @Min(value = 1, message = "quantity must be at least 1")
         private Integer quantity;
+
+        private String selectedSize;
+        private String selectedColor;
     }
 }

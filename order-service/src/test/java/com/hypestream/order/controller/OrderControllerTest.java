@@ -45,6 +45,8 @@ class OrderControllerTest {
         OrderRequest request = new OrderRequest();
         request.setProductId(1L);
         request.setQuantity(2);
+        request.setSelectedSize("US 9");
+        request.setSelectedColor("Chicago Red / Black");
 
         when(inventoryClient.getProductById(1L))
                 .thenReturn(new ProductSnapshot(1L, "Air Jordan 1 Retro High", "AJ1-RETRO-001", new BigDecimal("180.00"), 100));
@@ -58,6 +60,8 @@ class OrderControllerTest {
 
         assertEquals(HttpStatus.CREATED, response.getStatusCode());
         assertEquals(7L, response.getBody().getUserId());
+        assertEquals("US 9", response.getBody().getSelectedSize());
+        assertEquals("Chicago Red / Black", response.getBody().getSelectedColor());
         assertEquals(new BigDecimal("360.00"), response.getBody().getTotalPrice());
         assertEquals(OrderStatus.PENDING, response.getBody().getStatus());
         verify(orderProducer).sendOrderPlacedEvent(any());
