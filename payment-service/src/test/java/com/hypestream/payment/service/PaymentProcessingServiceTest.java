@@ -35,6 +35,7 @@ class PaymentProcessingServiceTest {
     void processPayment_chargesGatewayAndSavesSuccess() {
         InventoryReservedEvent event = InventoryReservedEvent.builder()
                 .orderId(10L)
+                .userId(7L)
                 .amount(new BigDecimal("300.00"))
                 .status("RESERVED")
                 .build();
@@ -46,6 +47,7 @@ class PaymentProcessingServiceTest {
 
         Payment result = processingService.processPayment(event);
 
+        assertEquals(7L, result.getUserId());
         assertEquals(PaymentStatus.SUCCESS, result.getStatus());
         assertEquals("pi_test_123", result.getTransactionId());
         assertEquals("STRIPE", result.getGatewayProvider());

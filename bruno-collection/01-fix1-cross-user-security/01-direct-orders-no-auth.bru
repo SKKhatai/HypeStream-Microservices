@@ -1,0 +1,18 @@
+meta {
+  name: 01 Direct Orders Without Auth (Expect 401)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{orderDirectUrl}}/api/v1/orders
+  body: none
+  auth: none
+}
+
+tests {
+  test("should return 401 Unauthorized instead of dumping all orders", function() {
+    expect(res.status).to.equal(401);
+    expect(res.body.error).to.equal("UNAUTHORIZED");
+  });
+}

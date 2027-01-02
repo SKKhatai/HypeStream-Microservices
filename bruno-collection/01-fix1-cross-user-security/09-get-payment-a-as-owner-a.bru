@@ -1,0 +1,23 @@
+meta {
+  name: 09 Get User A Payment as Owner A (Expect 200)
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{gatewayUrl}}/api/v1/payments/order/{{orderIdA}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenA}}
+}
+
+tests {
+  test("User A can read their own payment receipt containing userId", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body).to.have.property("userId");
+    expect(String(res.body.orderId)).to.equal(String(bru.getVar("orderIdA")));
+  });
+}

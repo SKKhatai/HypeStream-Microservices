@@ -1,0 +1,22 @@
+meta {
+  name: 07 Get User A Order as User B (Expect 403)
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{gatewayUrl}}/api/v1/orders/{{orderIdA}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenB}}
+}
+
+tests {
+  test("User B must be blocked with 403 Forbidden", function() {
+    expect(res.status).to.equal(403);
+    expect(res.body.error).to.equal("FORBIDDEN");
+  });
+}

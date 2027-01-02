@@ -1,0 +1,18 @@
+meta {
+  name: 02 Direct Payments Without Auth (Expect 401)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{paymentDirectUrl}}/api/v1/payments
+  body: none
+  auth: none
+}
+
+tests {
+  test("should return 401 Unauthorized instead of dumping all payments", function() {
+    expect(res.status).to.equal(401);
+    expect(res.body.error).to.equal("UNAUTHORIZED");
+  });
+}

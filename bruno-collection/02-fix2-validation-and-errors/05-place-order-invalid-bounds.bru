@@ -1,0 +1,31 @@
+meta {
+  name: 05 Place Order With Invalid Bounds (Expect 400)
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{gatewayUrl}}/api/v1/orders
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "productId": 0,
+    "quantity": 15
+  }
+}
+
+tests {
+  test("should reject productId <= 0 and quantity > 10 with 400 VALIDATION_ERROR", function() {
+    expect(res.status).to.equal(400);
+    expect(res.body.error).to.equal("VALIDATION_ERROR");
+    expect(res.body.fieldErrors).to.have.property("productId");
+    expect(res.body.fieldErrors).to.have.property("quantity");
+  });
+}

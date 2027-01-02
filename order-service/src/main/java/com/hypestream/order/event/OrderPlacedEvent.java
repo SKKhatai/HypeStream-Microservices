@@ -19,6 +19,7 @@ import java.math.BigDecimal;
 @Builder
 public class OrderPlacedEvent implements Serializable {
     private Long orderId;
+    private Long userId;
     private Long productId;
     private Integer quantity;
     private BigDecimal amount;

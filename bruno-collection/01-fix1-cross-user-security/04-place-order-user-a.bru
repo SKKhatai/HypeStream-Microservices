@@ -1,0 +1,38 @@
+meta {
+  name: 04 Place Order as User A
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{gatewayUrl}}/api/v1/orders
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenA}}
+}
+
+body:json {
+  {
+    "productId": 1,
+    "quantity": 1,
+    "selectedSize": "US 9",
+    "selectedColor": "Chicago Red / Black"
+  }
+}
+
+script:post-response {
+  if (res.status === 201 && res.body && res.body.id) {
+    bru.setVar("orderIdA", String(res.body.id));
+  }
+}
+
+tests {
+  test("should create PENDING order for User A and save orderIdA", function() {
+    expect(res.status).to.equal(201);
+    expect(res.body).to.have.property("id");
+    expect(res.body).to.have.property("userId");
+  });
+}
