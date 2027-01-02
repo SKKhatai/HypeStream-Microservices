@@ -40,6 +40,7 @@ public class PaymentProcessingService {
             log.warn("Invalid payment amount '{}' for order ID {}. Recording FAILED payment.", amount, orderId);
             return saveIdempotently(Payment.builder()
                     .orderId(orderId)
+                    .userId(event.getUserId())
                     .transactionId("invalid_" + UUID.randomUUID().toString().substring(0, 8))
                     .amount(amount != null ? amount : BigDecimal.ZERO)
                     .status(PaymentStatus.FAILED)
@@ -50,6 +51,7 @@ public class PaymentProcessingService {
         PaymentChargeResult chargeResult = paymentGateway.charge(orderId, amount);
         Payment payment = Payment.builder()
                 .orderId(orderId)
+                .userId(event.getUserId())
                 .transactionId(chargeResult.transactionId())
                 .amount(amount)
                 .status(chargeResult.success() ? PaymentStatus.SUCCESS : PaymentStatus.FAILED)

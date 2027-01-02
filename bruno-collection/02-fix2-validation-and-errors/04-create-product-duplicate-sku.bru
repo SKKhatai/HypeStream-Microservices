@@ -1,0 +1,32 @@
+meta {
+  name: 04 Create Duplicate SKU (Expect 409 CONFLICT)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{gatewayUrl}}/api/v1/products
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "name": "Duplicate Test Sneaker",
+    "brand": "Jordan",
+    "sku": "aj1-retro-001",
+    "price": 180.00,
+    "stock": 10
+  }
+}
+
+tests {
+  test("should normalize SKU and return 409 CONFLICT instead of 500", function() {
+    expect(res.status).to.equal(409);
+    expect(res.body.error).to.equal("CONFLICT");
+  });
+}

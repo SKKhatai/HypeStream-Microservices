@@ -24,6 +24,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
      */
     Optional<Product> findBySku(String sku);
 
+    boolean existsBySku(String sku);
+
     // =========================================================================
     // TODO: Write a method signature that finds a Product by its name.
     // Hint: It should return an Optional<Product> and follow the Spring Query Method naming pattern.

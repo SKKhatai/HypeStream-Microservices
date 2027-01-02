@@ -1,0 +1,36 @@
+meta {
+  name: 03 Create Invalid Product (Expect 400 VALIDATION_ERROR)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{gatewayUrl}}/api/v1/products
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "name": "",
+    "brand": "Nike",
+    "sku": "BAD SKU!",
+    "price": -10.00,
+    "stock": -5
+  }
+}
+
+tests {
+  test("should return uniform 400 VALIDATION_ERROR with fieldErrors", function() {
+    expect(res.status).to.equal(400);
+    expect(res.body.error).to.equal("VALIDATION_ERROR");
+    expect(res.body.fieldErrors).to.have.property("name");
+    expect(res.body.fieldErrors).to.have.property("sku");
+    expect(res.body.fieldErrors).to.have.property("price");
+    expect(res.body.fieldErrors).to.have.property("stock");
+  });
+}

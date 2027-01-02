@@ -6,7 +6,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -51,6 +53,15 @@ public class ProductService {
      */
     @CacheEvict(value = "products", allEntries = true)
     public Product createProduct(Product product) {
+        if (product.getSku() != null) {
+            String normalizedSku = product.getSku().trim().toUpperCase();
+            product.setSku(normalizedSku);
+            if (productRepository.existsBySku(normalizedSku)) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Product with SKU '" + normalizedSku + "' already exists");
+            }
+        }
         log.info("Creating new product '{}' and evicting products cache.", product.getName());
         return productRepository.save(product);
     }

@@ -1,0 +1,22 @@
+meta {
+  name: 08 Get User A Payment as User B (Expect 403)
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{gatewayUrl}}/api/v1/payments/order/{{orderIdA}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenB}}
+}
+
+tests {
+  test("User B must be blocked from User A payment receipt with 403", function() {
+    expect(res.status).to.equal(403);
+    expect(res.body.error).to.equal("FORBIDDEN");
+  });
+}

@@ -27,6 +27,8 @@ public class Payment {
     @Column(nullable = false, unique = true)
     private Long orderId;
 
+    private Long userId;
+
     @Column(nullable = false)
     private String transactionId;
 

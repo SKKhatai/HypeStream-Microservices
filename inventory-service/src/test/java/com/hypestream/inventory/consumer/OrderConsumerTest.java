@@ -37,6 +37,7 @@ class OrderConsumerTest {
     void consumeOrderPlacedEvent_retriesOnOptimisticLockAndEvictsCacheOnSuccess() {
         OrderPlacedEvent event = OrderPlacedEvent.builder()
                 .orderId(201L)
+                .userId(7L)
                 .productId(1L)
                 .quantity(1)
                 .build();
@@ -53,6 +54,7 @@ class OrderConsumerTest {
         ArgumentCaptor<InventoryReservedEvent> captor = ArgumentCaptor.forClass(InventoryReservedEvent.class);
         verify(inventoryProducer).sendInventoryStatus(captor.capture());
         assertEquals(201L, captor.getValue().getOrderId());
+        assertEquals(7L, captor.getValue().getUserId());
         assertEquals(InventoryReservationService.STATUS_RESERVED, captor.getValue().getStatus());
     }
 

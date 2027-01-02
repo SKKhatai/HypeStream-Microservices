@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "HypeStream Security & Validation",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

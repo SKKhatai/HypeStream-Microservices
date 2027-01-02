@@ -19,6 +19,7 @@ import java.math.BigDecimal;
 @Builder
 public class InventoryReservedEvent implements Serializable {
     private Long orderId;
+    private Long userId;
     private BigDecimal amount;
     private String status; // Can be "RESERVED" or "FAILED"
 }
